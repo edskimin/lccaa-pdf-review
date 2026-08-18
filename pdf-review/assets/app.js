@@ -194,20 +194,20 @@
     for (const item of list) {
       const isPage = mode === 'pages';
       const id = isPage ? item.id : item.url;
+      const name = isPage ? item.title : item.label;
+      const n = isPage ? item.pdfs.length : item.pages.length;
+
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'result-btn';
+      btn.title = `${name} (${n})`;
       if (String(selected) === String(id)) btn.setAttribute('aria-current', 'true');
 
-      const n = isPage ? item.pdfs.length : item.pages.length;
-      const meta = isPage
-        ? `${n} PDF${n === 1 ? '' : 's'} · ${item.type} · ID ${item.id}`
-        : `On ${n} page${n === 1 ? '' : 's'}${item.external ? ' · off-site' : ''}`;
-
       btn.innerHTML =
-        `<span class="result-name">${esc(isPage ? item.title : item.label)}</span>` +
-        `<span class="result-meta">${esc(meta)}</span>`;
+        `<span class="result-name">${esc(name)}</span>` +
+        (!isPage && item.external ? '<span class="result-off">off-site</span>' : '') +
+        `<span class="result-n">(${n})</span>`;
       btn.addEventListener('click', () => select(isPage ? 'page' : 'pdf', id));
 
       li.appendChild(btn);
@@ -244,37 +244,31 @@
     const p = pageById(selected);
     if (!p) return missing();
 
-    const badges = [
-      `<span class="badge">${esc(p.type)}</span>`,
-      `<span class="badge">${esc(p.status)}</span>`,
-      `<span class="badge">ID ${p.id}</span>`,
-      `<span class="badge">${p.pdfs.length} PDF${p.pdfs.length === 1 ? '' : 's'}</span>`,
-    ].join('');
-
     const items = p.pdfs.map((url) => {
       const d = pdfByUrl(url) || { label: url, file: url, pages: [p.id], external: false };
-      const others = d.pages.filter((id) => id !== p.id);
+      const others = d.pages.filter((id) => id !== p.id).length;
       return `<li class="item">
-        <div class="item-name">${esc(d.label)}</div>
-        <div class="item-file">${esc(d.file)}</div>
-        <div class="item-actions">
-          <a class="btn btn-outline btn-sm ext" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
-          <button type="button" class="linkish" data-goto="pdf|${esc(url)}">See all pages using this PDF</button>
+        <div class="item-main">
+          <div class="item-name">${esc(d.label)}</div>
+          <div class="item-sub">${esc(d.file)}${d.external ? ' · hosted off-site' : ''}${others ? ` · also on ${others} other page${others === 1 ? '' : 's'}` : ''}</div>
         </div>
-        ${d.external ? '<p class="item-note">Hosted off-site — not on lccaa.net, so it is outside LCCAA&rsquo;s control to remediate.</p>' : ''}
-        ${others.length ? `<p class="item-note">Also linked from ${others.length} other page${others.length === 1 ? '' : 's'}.</p>` : ''}
+        <div class="item-actions">
+          <a class="btn btn-outline btn-pill ext" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
+          <button type="button" class="linkish" data-goto="pdf|${esc(url)}">All pages</button>
+        </div>
       </li>`;
     }).join('');
 
     return `
       <h2 id="detail-heading" class="visually-hidden">Page details</h2>
-      <p class="detail-kicker">Page</p>
-      <h3 class="detail-title">${esc(p.title)}</h3>
-      <p class="detail-url">${esc(p.url || 'No public URL found in the WordPress export')}</p>
-      <div class="badges">${badges}</div>
+      <p class="detail-kicker">${esc(p.type)}</p>
+      <h3 class="detail-title">${esc(p.title)} <span class="n">(${p.pdfs.length} PDF${p.pdfs.length === 1 ? '' : 's'})</span></h3>
+      ${p.url
+        ? `<a class="detail-url ext" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url)}</a>`
+        : '<span class="detail-url plain">No public URL found in the WordPress export</span>'}
       <div class="actions">
-        ${p.url ? `<a class="btn ext" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View public page</a>` : ''}
-        ${p.admin ? `<a class="btn btn-outline ext" href="${esc(p.admin)}" target="_blank" rel="noopener noreferrer">Edit in WordPress</a>` : ''}
+        ${p.url ? `<a class="btn btn-pill ext" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View public page</a>` : ''}
+        ${p.admin ? `<a class="btn btn-outline btn-pill ext" href="${esc(p.admin)}" target="_blank" rel="noopener noreferrer">Edit in WordPress</a>` : ''}
       </div>
       <h4 class="detail-section-title">PDFs linked from this page (${p.pdfs.length})</h4>
       <ul class="items">${items || '<li class="item">No PDFs recorded.</li>'}</ul>`;
@@ -285,37 +279,33 @@
     const d = pdfByUrl(selected);
     if (!d) return missing();
 
-    const badges = [
-      `<span class="badge${d.pages.length > 1 ? ' badge-shared' : ''}">On ${d.pages.length} page${d.pages.length === 1 ? '' : 's'}</span>`,
-      d.external ? '<span class="badge badge-warn">Hosted off-site</span>' : '',
-    ].join('');
-
     const items = d.pages.map((id) => {
       const p = pageById(id);
-      if (!p) return `<li class="item"><div class="item-name">Page ${esc(id)}</div>
-        <p class="item-note">Not found in the WordPress export.</p></li>`;
+      if (!p) return `<li class="item"><div class="item-main">
+        <div class="item-name">Page ${esc(id)}</div>
+        <div class="item-sub">Not found in the WordPress export.</div></div></li>`;
       return `<li class="item">
-        <div class="item-name">${esc(p.title)}</div>
-        <div class="item-file">${esc(p.url || '—')}</div>
-        <div class="item-actions">
-          ${p.url ? `<a class="btn btn-outline btn-sm ext" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View page</a>` : ''}
-          ${p.admin ? `<a class="btn btn-outline btn-sm ext" href="${esc(p.admin)}" target="_blank" rel="noopener noreferrer">Edit in WordPress</a>` : ''}
-          <button type="button" class="linkish" data-goto="page|${p.id}">See this page&rsquo;s other PDFs</button>
+        <div class="item-main">
+          <div class="item-name">${esc(p.title)}</div>
+          <div class="item-sub">${esc(p.url || '—')}</div>
         </div>
-        <p class="item-note">${esc(p.type)} · ${esc(p.status)} · ID ${p.id} · ${p.pdfs.length} PDF${p.pdfs.length === 1 ? '' : 's'} total</p>
+        <div class="item-actions">
+          ${p.url ? `<a class="btn btn-outline btn-pill ext" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View page</a>` : ''}
+          ${p.admin ? `<a class="btn btn-outline btn-pill ext" href="${esc(p.admin)}" target="_blank" rel="noopener noreferrer">Edit</a>` : ''}
+          <button type="button" class="linkish" data-goto="page|${p.id}">Its ${p.pdfs.length} PDF${p.pdfs.length === 1 ? '' : 's'}</button>
+        </div>
       </li>`;
     }).join('');
 
     return `
       <h2 id="detail-heading" class="visually-hidden">PDF details</h2>
-      <p class="detail-kicker">PDF</p>
-      <h3 class="detail-title">${esc(d.label)}</h3>
-      <p class="detail-url">${esc(d.url)}</p>
-      <div class="badges">${badges}</div>
+      <p class="detail-kicker">PDF${d.external ? ' · hosted off-site' : ''}</p>
+      <h3 class="detail-title">${esc(d.label)} <span class="n">(${d.pages.length} page${d.pages.length === 1 ? '' : 's'})</span></h3>
+      <a class="detail-url ext" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.url)}</a>
       <div class="actions">
-        <a class="btn ext" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
+        <a class="btn btn-pill ext" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
       </div>
-      ${d.external ? '<p class="item-note" style="margin:-14px 0 22px;">This file is hosted on another domain, so LCCAA cannot remediate it directly — the options are to replace it, link to an accessible source, or remove the link.</p>' : ''}
+      ${d.external ? '<p class="detail-note">Hosted on another domain, so LCCAA cannot remediate it directly — the options are to replace it, link to an accessible source, or remove the link.</p>' : ''}
       <h4 class="detail-section-title">Pages linking to this PDF (${d.pages.length})</h4>
       <ul class="items">${items}</ul>`;
   }
