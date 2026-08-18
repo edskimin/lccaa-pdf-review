@@ -201,7 +201,6 @@ a { color: var(--lccaa-navy); }
   text-decoration: underline; cursor: pointer; white-space: nowrap;
 }
 .linkish:hover { color: var(--lccaa-rose); }
-.ext::after { content: " ↗"; font-size: .85em; }
 
 /* ── Footer ────────────────────────────────────────────────────────────── */
 .sitefoot { background: var(--lccaa-maroon); color: #fff; margin-top: auto; }
