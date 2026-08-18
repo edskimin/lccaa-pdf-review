@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LCCAA PDF Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ── Password gate ─────────────────────────────────────────────────────── -->
+<div id="gate" class="gate">
+  <main class="gate-card">
+    <img class="gate-logo" src="images/LCCAA-Logo.webp" width="300" height="143"
+         alt="Lorain County Community Action Agency">
+    <h1>PDF Accessibility Review</h1>
+    <p class="gate-lede">This inventory is restricted. Enter the review password to continue.</p>
+
+    <form id="gate-form" novalidate>
+      <label class="field">
+        <span class="field-label">Password</span>
+        <input type="password" id="password" name="password" autocomplete="current-password"
+               required aria-describedby="gate-error" autofocus>
+      </label>
+      <button type="submit" class="btn" id="unlock">Unlock</button>
+    </form>
+
+    <p id="gate-error" class="gate-error" role="alert" aria-live="assertive"></p>
+  </main>
+</div>
+
+<!-- ── Application ───────────────────────────────────────────────────────── -->
+<div id="app" class="app" hidden>
+  <a class="skip-link" href="#results">Skip to results</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="images/LCCAA-Logo.webp" width="300" height="143" alt="Lorain County Community Action Agency">
+        <div>
+          <h1>PDF Accessibility Review</h1>
+          <p id="stats" class="brand-sub"></p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="lock">Lock</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="controls-inner">
+      <div class="modes" role="tablist" aria-label="Browse inventory by">
+        <button type="button" role="tab" id="tab-pages" class="mode is-active"
+                aria-selected="true" aria-controls="results" data-mode="pages">By page</button>
+        <button type="button" role="tab" id="tab-pdfs" class="mode"
+                aria-selected="false" aria-controls="results" data-mode="pdfs">By PDF</button>
+      </div>
+      <label class="field field-search">
+        <span class="field-label" id="search-label">Filter</span>
+        <input type="search" id="search" placeholder="Type to filter…" autocomplete="off"
+               aria-describedby="result-count">
+      </label>
+    </div>
+  </div>
+
+  <main class="layout">
+    <section class="pane pane-list" aria-labelledby="list-heading">
+      <h2 id="list-heading" class="pane-title">
+        <span id="list-title">Pages</span>
+        <span id="result-count" class="count" aria-live="polite"></span>
+      </h2>
+      <ul id="results" class="results" tabindex="-1"></ul>
+    </section>
+
+    <section class="pane pane-detail" id="detail" aria-labelledby="detail-heading" aria-live="polite">
+      <h2 id="detail-heading" class="visually-hidden">Details</h2>
+      <div class="empty">
+        <p>Select an item on the left to see its links.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sitefoot">
+    <div class="sitefoot-inner">
+      <p>LCCAA PDF accessibility inventory — phase 1 review. Generated <span id="generated">—</span>.</p>
+      <p class="sitefoot-sub">Inventory data only. Opening a PDF or an admin link leaves this site.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

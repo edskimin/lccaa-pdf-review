@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCCAA Style Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--lccaa-font);
+    font-size: var(--lccaa-size-base);
+    font-weight: var(--lccaa-fw-body);
+    line-height: var(--lccaa-lh-body);
+    color: var(--lccaa-ink);
+    background: var(--lccaa-white);
+  }
+  .wrap { max-width: var(--lccaa-container); margin: 0 auto; padding: 0 var(--lccaa-gutter); }
+
+  /* --- guide chrome --- */
+  .guide-head { background: var(--lccaa-navy); color: #fff; padding: 56px 0 48px; }
+  .guide-head h1 { font-size: 44px; line-height: 1.1; font-weight: var(--lccaa-fw-heading); margin: 0 0 12px; }
+  .guide-head p { margin: 0; max-width: 62ch; color: var(--lccaa-blue-tint); font-size: 17px; }
+  .guide-head code { background: rgba(255,255,255,.14); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--lccaa-grey); }
+  section > .wrap > h2 {
+    font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--lccaa-slate); margin: 0 0 6px;
+  }
+  section > .wrap > .lede { margin: 0 0 32px; color: var(--lccaa-slate); max-width: 70ch; font-size: 16px; }
+
+  .grid { display: grid; gap: 20px; }
+  .cols-4 { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+  /* --- swatches --- */
+  .sw { border: 1px solid var(--lccaa-grey); border-radius: var(--lccaa-radius); overflow: hidden; }
+  .sw .chip { height: 88px; }
+  .sw .meta { padding: 12px 14px 14px; font-size: 14px; line-height: 1.45; }
+  .sw .name { font-weight: 600; color: var(--lccaa-navy); display: block; }
+  .sw .hex { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lccaa-slate); }
+  .sw .use { display: block; margin-top: 6px; color: var(--lccaa-slate); font-size: 13px; }
+
+  /* --- type specimens --- */
+  .spec { padding: 18px 0; border-bottom: 1px dashed var(--lccaa-grey); display: grid; grid-template-columns: 130px 1fr; gap: 24px; align-items: baseline; }
+  .spec:last-child { border-bottom: 0; }
+  .spec .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--lccaa-slate); }
+  .spec .sample { min-width: 0; overflow-wrap: anywhere; color: var(--lccaa-navy); font-weight: var(--lccaa-fw-heading); line-height: var(--lccaa-lh-heading); }
+  .s-h1 { font-size: var(--lccaa-size-h1); }
+  .s-h2 { font-size: var(--lccaa-size-h2); }
+  .s-h3 { font-size: var(--lccaa-size-h3); }
+  .s-h4 { font-size: var(--lccaa-size-h4); }
+  .s-h5 { font-size: var(--lccaa-size-h5); letter-spacing: .05em; }
+  .s-h6 { font-size: var(--lccaa-size-h6); letter-spacing: .05em; }
+  .s-body { font-size: var(--lccaa-size-base); font-weight: 400; line-height: var(--lccaa-lh-body); color: var(--lccaa-ink); }
+
+  /* --- real components, as the site builds them --- */
+  .btn {
+    display: inline-block; font-family: var(--lccaa-font); font-size: 20px;
+    font-weight: var(--lccaa-fw-accent); line-height: 1.2;
+    padding: 14px 20px; border-radius: var(--lccaa-radius);
+    border: 1px solid var(--lccaa-navy); background: var(--lccaa-navy); color: #fff;
+    text-decoration: none; cursor: pointer;
+  }
+  .btn:hover { background: #0f2f57; border-color: #0f2f57; }
+  .btn-outline { background: transparent; color: var(--lccaa-navy); }
+  .btn-outline:hover { background: var(--lccaa-navy); color: #fff; }
+  .btn-link {
+    background: none; border: 0; padding: 0; border-radius: 0;
+    font-size: 15px; font-weight: var(--lccaa-fw-accent); color: var(--lccaa-navy);
+  }
+  .btn-link:hover { text-decoration: underline; background: none; color: var(--lccaa-navy); }
+
+  .demo-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+
+  /* header demo */
+  .hdr-top { background: var(--lccaa-navy); color: #fff; padding: 10px 0; }
+  .hdr-top .wrap { display: flex; justify-content: flex-end; gap: 18px; }
+  .hdr-top a { color: #fff; text-decoration: none; font-size: 16px; font-weight: 400; text-transform: uppercase; }
+  .hdr-main { background: #fff; border-bottom: 3px solid var(--lccaa-navy); padding: 14px 0; }
+  .hdr-main .wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .hdr-main .mark { font-weight: 600; font-size: 26px; letter-spacing: .06em; color: var(--lccaa-navy); }
+  .hdr-main nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .hdr-main nav a { color: var(--lccaa-navy); text-decoration: none; font-size: 18px; font-weight: 400; padding: 12px; }
+  .hdr-main nav a:hover { color: var(--lccaa-rose); }
+  .alertbar { background: var(--lccaa-alert); color: #fff; padding: 12px 0; font-size: 20px; font-weight: 600; letter-spacing: .05em; }
+
+  /* bands */
+  .band { padding: var(--lccaa-band-y) 0; }
+  .band h3 { font-size: var(--lccaa-size-h3); font-weight: var(--lccaa-fw-heading); line-height: 1; margin: 0 0 16px; }
+  .band p { margin: 0; max-width: 60ch; }
+  .band-navy { background: var(--lccaa-navy); color: #fff; }
+  .band-navy h3 { color: #fff; }
+  .band-blue { background: var(--lccaa-blue-tint); }
+  .band-blue h3 { color: var(--lccaa-navy); }
+  .band-sage { background: var(--lccaa-sage-tint); }
+  .band-sage h3 { color: var(--lccaa-navy); }
+  .band-pink { background: var(--lccaa-pink-tint); }
+  .band-pink h3 { color: var(--lccaa-navy); }
+
+  /* card */
+  .card { background: var(--lccaa-pink-tint); border-radius: var(--lccaa-radius); overflow: hidden; }
+  .card .thumb { height: 110px; background: var(--lccaa-navy); }
+  .card .body { padding: 18px 20px 22px; }
+  .card h4 { margin: 0 0 8px; font-size: 22px; font-weight: var(--lccaa-fw-heading); color: var(--lccaa-navy); line-height: 1.2; }
+  .card p { margin: 0 0 14px; font-size: 16px; color: var(--lccaa-ink); }
+
+  /* stat */
+  .stat { text-align: center; }
+  .stat .num { font-size: 52px; font-weight: var(--lccaa-fw-heading); color: var(--lccaa-navy); line-height: 1; }
+  .stat .cap { font-size: 16px; color: var(--lccaa-ink); margin-top: 8px; }
+
+  /* footer demo */
+  .ftr { background: var(--lccaa-maroon); color: #fff; padding: 44px 0; }
+  .ftr h4 { margin: 0 0 10px; font-size: 22px; font-weight: 600; }
+  .ftr p, .ftr a { color: #fff; font-size: 16px; }
+  .ftr-sub { background: var(--lccaa-rose); color: #fff; padding: 16px 0; font-size: 15px; }
+
+  /* rules list */
+  .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  .rules li { padding-left: 30px; position: relative; max-width: 78ch; font-size: 16px; }
+  .rules li::before {
+    content: ""; position: absolute; left: 0; top: .55em;
+    width: 12px; height: 12px; border-radius: 3px; background: var(--lccaa-navy);
+  }
+  .rules li.avoid::before { background: var(--lccaa-alert); }
+  .rules b { color: var(--lccaa-navy); }
+
+  /* --- logo --- */
+  .logo-lockup { background: #fff; border: 1px solid var(--lccaa-grey); border-radius: var(--lccaa-radius); padding: 28px; display: flex; align-items: center; justify-content: center; }
+  .logo-lockup img { width: 300px; max-width: 100%; height: auto; display: block; }
+  .logo-on-navy { background: var(--lccaa-navy); }
+  .logo-on-navy img { mix-blend-mode: normal; }
+  .clearspace { position: relative; display: inline-block; padding: 36px; background: repeating-linear-gradient(45deg, #F2F4F7 0 8px, #fff 8px 16px); border-radius: var(--lccaa-radius); }
+  .clearspace .box { outline: 2px dashed var(--lccaa-navy); outline-offset: 0; display: block; }
+  .clearspace img { width: 260px; display: block; }
+  .specs { margin: 0; font-size: 16px; }
+  .specs dt { font-weight: 600; color: var(--lccaa-navy); margin-top: 14px; }
+  .specs dt:first-child { margin-top: 0; }
+  .specs dd { margin: 2px 0 0; color: var(--lccaa-ink); }
+  .specs code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; background: var(--lccaa-pink-tint); padding: 1px 5px; border-radius: 3px; }
+  .caution { background: #FDECEC; border-left: 4px solid var(--lccaa-alert); padding: 16px 20px; border-radius: 0 var(--lccaa-radius) var(--lccaa-radius) 0; font-size: 16px; max-width: 78ch; }
+  .note { background: var(--lccaa-sage-tint); border-left: 4px solid var(--lccaa-green); padding: 16px 20px; border-radius: 0 var(--lccaa-radius) var(--lccaa-radius) 0; font-size: 16px; max-width: 78ch; }
+  footer.credit { padding: 32px 0 64px; font-size: 14px; color: var(--lccaa-slate); }
+
+  @media (max-width: 700px) {
+    .spec { grid-template-columns: 1fr; gap: 6px; }
+    .s-h1 { font-size: 44px; } .s-h2 { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="guide-head">
+  <div class="wrap">
+    <h1>LCCAA Style Guide</h1>
+    <p>Visual language pulled from <strong>lccaa.net</strong> on 18 Aug 2026 — read straight out of the site's Elementor global kit (<code>.elementor-kit-8</code>) and its computed styles, not eyeballed. Load <code>tokens.css</code> and build against the variables so the next project reads as the same family.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Logo</h2>
+    <p class="lede">A single horizontal lockup: the figure-and-arc mark, the LCCAA wordmark, the full agency name, and the tagline &ldquo;Helping People. Changing Lives.&rdquo; They are one asset &mdash; don&rsquo;t separate the mark from the wordmark or drop the tagline.</p>
+
+    <div class="grid cols-3" style="align-items:start;">
+      <div class="logo-lockup" style="grid-column: span 2;">
+        <img src="../Images/LCCAA-Logo.webp" alt="LCCAA — Lorain County Community Action Agency. Helping People. Changing Lives.">
+      </div>
+      <dl class="specs">
+        <dt>Asset</dt><dd><code>Images/LCCAA-Logo.webp</code></dd>
+        <dt>Native size</dt><dd>300 &times; 143 px &middot; aspect 2.1 : 1</dd>
+        <dt>Ink</dt><dd><code>#2B295C</code> deep indigo, flat &mdash; no gradient</dd>
+        <dt>Background</dt><dd>Opaque white, baked in (no alpha)</dd>
+        <dt>Header size</dt><dd>~230&ndash;260px wide, vertically centered in the white nav bar</dd>
+        <dt>Minimum</dt><dd>160px wide &mdash; below that the tagline stops being legible</dd>
+      </dl>
+    </div>
+
+    <h3 style="font-size:20px;color:var(--lccaa-navy);margin:34px 0 14px;">Clear space</h3>
+    <p style="margin:0 0 16px;font-size:16px;max-width:70ch;">Keep free space around the lockup equal to the cap-height of the LCCAA wordmark &mdash; roughly 25% of the logo&rsquo;s height on every side. Nothing crosses it.</p>
+    <div class="clearspace"><span class="box"><img src="../Images/LCCAA-Logo.webp" alt="LCCAA logo with clear-space margin indicated"></span></div>
+
+    <h3 style="font-size:20px;color:var(--lccaa-navy);margin:34px 0 14px;">Backgrounds</h3>
+    <div class="grid cols-3">
+      <div>
+        <div class="logo-lockup"><img src="../Images/LCCAA-Logo.webp" alt="LCCAA logo on white"></div>
+        <p style="margin:10px 0 0;font-size:15px;color:var(--lccaa-slate);"><strong style="color:var(--lccaa-navy);">White — correct.</strong> The only ground this file is built for.</p>
+      </div>
+      <div>
+        <div class="logo-lockup" style="background:var(--lccaa-pink-tint);"><img src="../Images/LCCAA-Logo.webp" alt="LCCAA logo on a pale tint"></div>
+        <p style="margin:10px 0 0;font-size:15px;color:var(--lccaa-slate);"><strong style="color:var(--lccaa-navy);">Pale tints — acceptable</strong> only because the white block is nearly invisible against them.</p>
+      </div>
+      <div>
+        <div class="logo-lockup logo-on-navy"><img src="../Images/LCCAA-Logo.webp" alt="LCCAA logo on navy, showing the white box problem"></div>
+        <p style="margin:10px 0 0;font-size:15px;color:var(--lccaa-slate);"><strong style="color:var(--lccaa-alert);">Navy — broken.</strong> The baked-in white background shows as a hard rectangle.</p>
+      </div>
+    </div>
+
+    <div class="caution" style="margin-top:26px;">
+      <strong>Two asset gaps to close before the next build.</strong>
+      There is no transparent version, so the logo cannot sit on the navy header bar, the maroon footer, or any photo &mdash; you would need a PNG or SVG with alpha, plus a white/knockout variant for dark grounds.
+      And at 300&nbsp;px wide this is a small raster: fine for web at header size, but it will soften on retina displays and it is not usable for print or PDF work. Ask LCCAA for the vector original (<code>.svg</code>, <code>.ai</code>, or <code>.eps</code>).
+    </div>
+
+    <div class="note" style="margin-top:20px;">
+      <strong>The logo is not site navy.</strong> The mark is a deep indigo-purple <code>#2B295C</code>, while the web palette is built on blue navy <code>#143E72</code>. They are close enough to coexist but they are not the same color &mdash; so never sample the logo to fill a button or heading, and never recolor the logo to <code>#143E72</code> to &ldquo;match.&rdquo; Let the logo keep its own ink and build the interface in navy, exactly as lccaa.net does.
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Color</h2>
+    <p class="lede">Navy carries the brand; maroon and rose belong to the footer; the three tints exist to alternate full-width bands so a long page doesn't read as one flat sheet.</p>
+
+    <h3 style="font-size:20px;color:var(--lccaa-navy);margin:0 0 14px;">Brand</h3>
+    <div class="grid cols-4">
+      <div class="sw"><div class="chip" style="background:#143E72"></div><div class="meta"><span class="name">Navy</span><span class="hex">#143E72</span><span class="use">Primary. Top bar, buttons, headings, icons.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#3E4854"></div><div class="meta"><span class="name">Slate</span><span class="hex">#3E4854</span><span class="use">Secondary/muted text, captions, meta.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#333333"></div><div class="meta"><span class="name">Ink</span><span class="hex">#333333</span><span class="use">Body copy. Not pure black.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid var(--lccaa-grey)"></div><div class="meta"><span class="name">White</span><span class="hex">#FFFFFF</span><span class="use">Default page ground.</span></div></div>
+    </div>
+
+    <h3 style="font-size:20px;color:var(--lccaa-navy);margin:34px 0 14px;">Footer</h3>
+    <div class="grid cols-4">
+      <div class="sw"><div class="chip" style="background:#871E2E"></div><div class="meta"><span class="name">Maroon</span><span class="hex">#871E2E</span><span class="use">Main footer band.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#9E4956"></div><div class="meta"><span class="name">Rose</span><span class="hex">#9E4956</span><span class="use">Sub-footer, copyright, grant notice.</span></div></div>
+    </div>
+
+    <h3 style="font-size:20px;color:var(--lccaa-navy);margin:34px 0 14px;">Section tints</h3>
+    <div class="grid cols-4">
+      <div class="sw"><div class="chip" style="background:#E0ECF2"></div><div class="meta"><span class="name">Blue tint</span><span class="hex">#E0ECF2</span><span class="use">Stats, newsletter sign-up. Also the link color on navy.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F6F1F2"></div><div class="meta"><span class="name">Pink tint</span><span class="hex">#F6F1F2</span><span class="use">Program cards, warm content blocks.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#EAEFE8"></div><div class="meta"><span class="name">Sage tint</span><span class="hex">#EAEFE8</span><span class="use">Tools/calculators, interactive panels.</span></div></div>
+    </div>
+
+    <h3 style="font-size:20px;color:var(--lccaa-navy);margin:34px 0 14px;">Supporting</h3>
+    <div class="grid cols-4">
+      <div class="sw"><div class="chip" style="background:#719464"></div><div class="meta"><span class="name">Green</span><span class="hex">#719464</span><span class="use">Occasional accent, sparingly.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#90AF85"></div><div class="meta"><span class="name">Green light</span><span class="hex">#90AF85</span><span class="use">Paired tint for the above.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#D8D8D8"></div><div class="meta"><span class="name">Grey</span><span class="hex">#D8D8D8</span><span class="use">Hairlines, dividers, disabled states.</span></div></div>
+      <div class="sw"><div class="chip" style="background:#D30000"></div><div class="meta"><span class="name">Alert red</span><span class="hex">#D30000</span><span class="use">Closure/emergency bar only. Never decorative.</span></div></div>
+    </div>
+
+    <div class="note" style="margin-top:28px;">
+      <strong>Heads up:</strong> the kit still carries Elementor's stock accent green <code>#61CE70</code>, but the live site never paints with it — every "green" button is that value at zero opacity. Treat it as dead and don't introduce it.
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Typography</h2>
+    <p class="lede">Poppins throughout, at three weights — 400 body, 500 for buttons and nav, 600 for headings. Root size is 18px with a 1.7 line-height; headings are set solid (line-height 1), which is what gives the site its tight, blocky headline look.</p>
+
+    <div class="spec"><div class="label">H1 · 72 / 600</div><div class="sample s-h1">Serve and Empower</div></div>
+    <div class="spec"><div class="label">H2 · 52 / 600</div><div class="sample s-h2">Helping People</div></div>
+    <div class="spec"><div class="label">H3 · 32 / 600</div><div class="sample s-h3">News and Information</div></div>
+    <div class="spec"><div class="label">H4 · 32 / 600</div><div class="sample s-h4">By the Numbers</div></div>
+    <div class="spec"><div class="label">H5 · 22 / 600</div><div class="sample s-h5">Eligibility Calculator</div></div>
+    <div class="spec"><div class="label">H6 · 20 / 600</div><div class="sample s-h6">Offices Closing Early</div></div>
+    <div class="spec"><div class="label">Body · 18 / 400</div><div class="sample s-body">Eligibility is determined by income and family size. Enter your household details to see what help may be available to you. Body copy sits at 18px on a 30.6px line — generous, and deliberately larger than the 16px web default.</div></div>
+    <div class="spec"><div class="label">Small · 15–16 / 500</div><div class="sample s-body" style="font-size:15px;font-weight:500;">Read More &gt;&gt; &nbsp;·&nbsp; Learn More &nbsp;·&nbsp; inline CTAs and card links</div></div>
+
+    <div class="note" style="margin-top:26px;">
+      H5 and H6 pick up roughly <strong>0.05em letter-spacing</strong> on the live site. At 1366px and below, H2 drops to 42px and H4 to 30px — <code>tokens.css</code> handles that breakpoint for you.
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Buttons &amp; links</h2>
+    <p class="lede">One solid navy button does the heavy lifting. Secondary actions are plain text links in navy at 15px/500 — the site has no filled secondary button, so don't invent one.</p>
+    <div class="demo-row">
+      <a class="btn" href="#">Calculate</a>
+      <a class="btn btn-outline" href="#">Learn More</a>
+      <a class="btn btn-link" href="#">Read More &gt;&gt;</a>
+    </div>
+    <p style="margin-top:20px;font-size:15px;color:var(--lccaa-slate);">Primary: <code>#143E72</code> ground, white label, <code>10px</code> radius, <code>14px 20px</code> padding, Poppins 20/500. The outline variant is an extrapolation for when you need a second-tier button — the source site doesn't ship one.</p>
+  </div>
+</section>
+
+<section style="padding-bottom:0;">
+  <div class="wrap">
+    <h2>Header</h2>
+    <p class="lede">Two decks: a navy utility strip with uppercase 16px links and social icons, then a white bar holding the logo left and primary nav right in 18px navy, sentence case.</p>
+  </div>
+  <div style="margin-top:8px;">
+    <div class="hdr-top"><div class="wrap"><a href="#">Home</a><a href="#">Contact Us</a><a href="#">Employee Log In</a></div></div>
+    <div class="hdr-main"><div class="wrap">
+      <span class="mark">LOGO</span>
+      <nav><a href="#">About Us</a><a href="#">Programs</a><a href="#">News</a><a href="#">Donate Or Support</a></nav>
+    </div></div>
+    <div class="alertbar"><div class="wrap">Offices Closing Early Friday — see details</div></div>
+  </div>
+</section>
+
+<section style="padding-bottom:0;">
+  <div class="wrap">
+    <h2>Section bands</h2>
+    <p class="lede">The page is a stack of edge-to-edge color bands with a 1200px content column inside. Alternate ground colors rather than adding borders — that rhythm is the site's most recognizable trait.</p>
+  </div>
+  <div style="margin-top:8px;">
+    <div class="band band-navy"><div class="wrap"><h3>Navy band</h3><p>Feature sections, news rollups. White headings, blue-tint links.</p></div></div>
+    <div class="band band-sage"><div class="wrap"><h3>Sage band</h3><p>Tools and calculators — anything the visitor interacts with.</p></div></div>
+    <div class="band band-blue"><div class="wrap"><h3>Blue band</h3><p>Statistics, newsletter sign-up, quieter supporting content.</p></div></div>
+    <div class="band band-pink"><div class="wrap"><h3>Pink band</h3><p>Program overviews and card grids.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Cards &amp; stats</h2>
+    <p class="lede">Cards are flat: tinted ground, 10px radius, image on top, no shadow and no border. Stat figures reuse the H2 size in navy over a short caption.</p>
+    <div class="grid cols-3">
+      <div class="card"><div class="thumb"></div><div class="body"><h4>Head Start</h4><p>Prepares children for kindergarten with comprehensive family services.</p><a class="btn btn-link" href="#">Learn More</a></div></div>
+      <div class="card"><div class="thumb"></div><div class="body"><h4>Energy Services</h4><p>Programs that help households keep utilities on year-round.</p><a class="btn btn-link" href="#">Learn More</a></div></div>
+      <div class="card"><div class="thumb"></div><div class="body"><h4>Produce Center</h4><p>Fresh food available to any county resident who needs it.</p><a class="btn btn-link" href="#">Learn More</a></div></div>
+    </div>
+    <div class="grid cols-4" style="margin-top:40px;">
+      <div class="stat"><div class="num">7</div><div class="cap">Head Start centers</div></div>
+      <div class="stat"><div class="num">1,200</div><div class="cap">Families served</div></div>
+      <div class="stat"><div class="num">45</div><div class="cap">Years in operation</div></div>
+      <div class="stat"><div class="num">98%</div><div class="cap">Funds to programs</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Layout, shape &amp; depth</h2>
+    <div class="grid cols-3">
+      <div><b style="color:var(--lccaa-navy)">Container</b><p style="margin:6px 0 0;font-size:16px;">1200px max, 24px gutters. Steps to 1024 / 767 at those breakpoints.</p></div>
+      <div><b style="color:var(--lccaa-navy)">Rhythm</b><p style="margin:6px 0 0;font-size:16px;">20px between stacked blocks; ~61px vertical padding on a full band.</p></div>
+      <div><b style="color:var(--lccaa-navy)">Radius</b><p style="margin:6px 0 0;font-size:16px;">10px is the house value — buttons, cards, images. 3px for small chips.</p></div>
+      <div><b style="color:var(--lccaa-navy)">Shadow</b><p style="margin:6px 0 0;font-size:16px;">Almost none. A soft <code>0 0 18px rgba(0,0,0,.15)</code> appears only on overlays.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Rules of thumb</h2>
+    <ul class="rules">
+      <li><b>Navy is the voice.</b> If an element needs to feel like LCCAA, it's navy — bar, button, heading, or icon.</li>
+      <li><b>Separate with color, not lines.</b> Full-bleed tinted bands do the dividing; the site barely uses borders or rules.</li>
+      <li><b>Stay flat.</b> No card shadows, no gradients, no hover lifts. Depth comes from the color stack.</li>
+      <li><b>Set headings solid.</b> Line-height 1 at 600 weight is what makes the type look like theirs.</li>
+      <li><b>Body copy is big.</b> 18px/1.7 — this is a plain-language public-services site and the type reflects that.</li>
+      <li><b>Maroon and rose stay in the footer.</b> Pulling them up into the page breaks the color story.</li>
+      <li class="avoid"><b>Don't use red for anything but alerts.</b> <code>#D30000</code> means a closure or emergency, nothing else.</li>
+      <li class="avoid"><b>Don't reintroduce the stock green</b> <code>#61CE70</code>. It's a leftover Elementor default, invisible on the live site.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="ftr">
+  <div class="wrap">
+    <h4>Contact Us</h4>
+    <p>Administrative Office Hours: Monday – Friday, 8:00 a.m. – 4:30 p.m.</p>
+  </div>
+</div>
+<div class="ftr-sub"><div class="wrap">© 2011 – 2026 Lorain County Community Action Agency</div></div>
+
+<footer class="credit">
+  <div class="wrap">
+    Captured from https://www.lccaa.net/ on 18 August 2026. Source stack: WordPress 7.0.4 + Elementor 4.2.2, Twenty Twenty-One theme, self-hosted Poppins.
+    Values read from the Elementor global kit and the live page's computed styles.
+  </div>
+</footer>
+
+</body>
+</html>

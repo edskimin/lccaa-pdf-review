@@ -1,0 +1,17 @@
+# ── Never commit ──────────────────────────────────────────────────────────
+# Plaintext inventory. Only the encrypted build output (pdf-review/data.enc.json)
+# is safe to publish.
+build/data.json
+
+# WordPress exports: full site content plus author names and email addresses.
+# Used at build time only — keep them off GitHub.
+WordPress-Pages-and-Posts/
+
+# Source inventory spreadsheet
+*.csv
+
+# ── Noise ─────────────────────────────────────────────────────────────────
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc

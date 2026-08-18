@@ -1,0 +1,74 @@
+/* ==========================================================================
+   LCCAA Design Tokens
+   Derived from https://www.lccaa.net/ (WordPress + Elementor global kit,
+   `.elementor-kit-8`) captured 2026-08-18.
+   Drop this file in first, then build on the variables — don't hard-code hex.
+   ========================================================================== */
+
+:root {
+  /* --- Brand ------------------------------------------------------------ */
+  --lccaa-navy:          #143E72; /* primary: header bar, buttons, headings */
+  --lccaa-slate:         #3E4854; /* secondary text / muted UI             */
+  --lccaa-ink:           #333333; /* body copy                             */
+  --lccaa-white:         #FFFFFF;
+
+  /* --- Logo -------------------------------------------------------------
+     The mark's own ink. Deep indigo — deliberately NOT the same as --lccaa-navy.
+     Use it only if you must redraw the mark; never for UI. ------------------ */
+  --lccaa-logo-ink:      #2B295C;
+
+  /* --- Footer family ---------------------------------------------------- */
+  --lccaa-maroon:        #871E2E; /* main footer band                      */
+  --lccaa-rose:          #9E4956; /* sub-footer / legal band               */
+
+  /* --- Section tints (used to alternate page bands) --------------------- */
+  --lccaa-blue-tint:     #E0ECF2; /* pale blue — stats, sign-up bands      */
+  --lccaa-pink-tint:     #F6F1F2; /* warm off-white — program cards        */
+  --lccaa-sage-tint:     #EAEFE8; /* pale sage — calculator / tool blocks  */
+
+  /* --- Supporting ------------------------------------------------------- */
+  --lccaa-green:         #719464;
+  --lccaa-green-light:   #90AF85;
+  --lccaa-grey:          #D8D8D8; /* hairlines, dividers, disabled         */
+  --lccaa-alert:         #D30000; /* emergency/closure notice bar          */
+  --lccaa-accent:        #61CE70; /* Elementor default — effectively unused,
+                                     do NOT reach for it in new work        */
+
+  /* --- Type ------------------------------------------------------------- */
+  --lccaa-font: "Poppins", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --lccaa-fw-body:    400;
+  --lccaa-fw-accent:  500; /* buttons, nav, links, small CTAs */
+  --lccaa-fw-heading: 600;
+
+  --lccaa-size-base: 18px;   /* root font-size on lccaa.net */
+  --lccaa-size-h1:   72px;
+  --lccaa-size-h2:   52px;
+  --lccaa-size-h3:   32px;
+  --lccaa-size-h4:   32px;
+  --lccaa-size-h5:   22px;
+  --lccaa-size-h6:   20px;
+
+  --lccaa-lh-body:    1.7;  /* 18px → 30.6px */
+  --lccaa-lh-heading: 1;    /* headings run tight, set solid */
+
+  /* --- Layout ----------------------------------------------------------- */
+  --lccaa-container: 1200px;
+  --lccaa-gutter:    24px;
+  --lccaa-stack:     20px;  /* default space between stacked blocks */
+  --lccaa-band-y:    61px;  /* vertical padding on a full-width band */
+
+  /* --- Shape ------------------------------------------------------------ */
+  --lccaa-radius:       10px; /* the house radius — buttons, cards, images */
+  --lccaa-radius-sm:     3px;
+  --lccaa-radius-pill: 100px;
+  --lccaa-shadow:      0 0 18px rgba(0, 0, 0, .15);
+  --lccaa-shadow-lg:   2px 2px 20px rgba(0, 0, 0, .2);
+}
+
+/* Headings step down on narrower desktops, matching the source site. */
+@media (max-width: 1366px) {
+  :root {
+    --lccaa-size-h2: 42px;
+    --lccaa-size-h4: 30px;
+  }
+}
