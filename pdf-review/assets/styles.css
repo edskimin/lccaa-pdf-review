@@ -112,6 +112,17 @@ a { color: var(--lccaa-navy); }
 .field-search input { padding: 9px 13px; font-size: 15px; }
 .field-search .field-label { font-size: 12px; margin-bottom: 4px; }
 
+.toggle {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: 14px; font-weight: var(--lccaa-fw-accent); color: var(--lccaa-navy);
+  background: #fff; border: 1px solid #c5d8e3; border-radius: var(--lccaa-radius);
+  padding: 9px 14px; white-space: nowrap; user-select: none;
+}
+.toggle:hover { border-color: var(--lccaa-navy); }
+.toggle input { width: 16px; height: 16px; accent-color: var(--lccaa-navy); margin: 0; cursor: pointer; }
+.toggle-n { color: var(--lccaa-slate); font-weight: 400; }
+.result-unlinked { flex: none; color: var(--lccaa-slate); font-weight: 400; font-size: 13px; font-style: italic; }
+
 /* ── Layout ────────────────────────────────────────────────────────────── */
 .layout {
   max-width: 1320px; margin: 0 auto; padding: 22px var(--lccaa-gutter) 44px;
@@ -123,6 +134,7 @@ a { color: var(--lccaa-navy); }
 .pane { min-width: 0; }
 
 .pane-title {
+  position: sticky; top: 0; z-index: 1; background: var(--lccaa-white);
   font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--lccaa-slate); margin-bottom: 8px; padding-bottom: 6px;
   border-bottom: 1px solid var(--lccaa-grey);
@@ -190,11 +202,19 @@ a { color: var(--lccaa-navy); }
   line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .item-sub {
-  font-size: 11.5px; color: var(--lccaa-slate); line-height: 1.35;
+  display: block; font-size: 11.5px; color: var(--lccaa-slate); line-height: 1.35;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.item-actions { flex: none; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.item-flag { font-size: 11.5px; color: #9A1119; font-weight: 500; }
+a.item-sub { color: var(--lccaa-navy); text-decoration: underline; }
+a.item-sub:hover { color: var(--lccaa-rose); }
+/* Fixed-width slots so View page / Edit / count line up across every row.
+   Empty slots still occupy their column, which is what keeps them aligned. */
+.item-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.item-actions .act-flag { width: 92px; text-align: right; font-size: 11.5px; color: #9A1119; font-weight: 500; }
+.item-actions .act-a { width: 96px; }
+.item-actions .act-b { width: 62px; }
+.item-actions .act-c { width: 108px; text-align: right; }
+.item-actions .act-a .btn, .item-actions .act-b .btn { display: block; width: 100%; }
 .linkish {
   font: inherit; font-size: 12.5px; font-weight: var(--lccaa-fw-accent);
   background: none; border: 0; padding: 0; color: var(--lccaa-navy);
@@ -204,15 +224,25 @@ a { color: var(--lccaa-navy); }
 
 /* ── Footer ────────────────────────────────────────────────────────────── */
 .sitefoot { background: var(--lccaa-maroon); color: #fff; margin-top: auto; }
-.sitefoot-inner { max-width: 1320px; margin: 0 auto; padding: 22px var(--lccaa-gutter); }
-.sitefoot p { margin: 0; font-size: 13.5px; }
+.sitefoot-inner { max-width: 1320px; margin: 0 auto; padding: 11px var(--lccaa-gutter); }
+.sitefoot p { margin: 0; font-size: 12.5px; line-height: 1.5; }
 .sitefoot-sub { color: #f0d7db; margin-top: 4px !important; }
 
-.app { display: flex; flex-direction: column; min-height: 100vh; }
-.layout { flex: 1; width: 100%; }
+/* App shell: the window never scrolls — each pane scrolls on its own, so
+   picking an item low in the list keeps the list where it is and the detail
+   pane starts from its top. */
+.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.topbar, .controls, .sitefoot { flex: none; }
+.layout { flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; padding-bottom: 18px; }
+.pane { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.pane-list { display: flex; flex-direction: column; padding-right: 6px; }
+.pane-list .results { flex: 1 1 auto; }
 
 @media (max-width: 860px) {
-  .layout { grid-template-columns: 1fr; }
+  .app { height: auto; overflow: visible; }
+  .layout { grid-template-columns: 1fr; overflow: visible; }
+  .pane { height: auto; overflow: visible; }
+  .pane-title { position: static; }
   .pane-detail { padding: 20px 16px 22px; }
   .brand img { width: 100px; }
   .brand h1 { font-size: 17px; }

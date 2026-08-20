@@ -3,9 +3,12 @@
 Join the PDF inventory CSV with the WordPress WXR exports to produce data.json:
 the page-centric and PDF-centric views the review site needs.
 
-  input : ../<csv>                      (page id, admin edit url, pdf urls)
+  input : inventory csv                 (page id, admin edit url, pdf urls)
+          media csv                     (WordPress media library export — optional)
           ../WordPress-Pages-and-Posts/*.xml  (page id -> title, public url)
   output: data.json                     (plaintext; encrypted separately, never committed)
+
+Usage: build_data.py [inventory.csv] [media.csv]
 """
 import csv, json, os, re, sys, xml.etree.ElementTree as ET
 from collections import OrderedDict
@@ -45,18 +48,50 @@ def pdf_label(url):
     return stem or url
 
 
-def find_csv():
-    if len(sys.argv) > 1:
-        return sys.argv[1]
+def find_csv(arg_index, *needles):
+    if len(sys.argv) > arg_index:
+        return sys.argv[arg_index]
     for d in (ROOT, os.path.expanduser("~/Downloads")):
+        if not os.path.isdir(d):
+            continue
         for f in sorted(os.listdir(d)):
-            if f.lower().endswith(".csv") and "pdf" in f.lower():
+            low = f.lower()
+            if low.endswith(".csv") and any(n in low for n in needles):
                 return os.path.join(d, f)
-    sys.exit("No inventory CSV found — pass the path as the first argument.")
+    return None
+
+
+def load_media(path, linked_urls):
+    """WordPress media-library export -> the PDFs in it that nothing links to.
+
+    The export also lists .docx/.xls/.xlsx; this review is about PDFs, so those
+    are counted and dropped. Off-site linked PDFs are legitimately absent from
+    the library — they are not orphans.
+    """
+    if not path:
+        return [], {}
+    rows = list(csv.DictReader(open(path, newline="", encoding="utf-8-sig")))
+    pdfs = [r for r in rows if (r.get("URL") or "").lower().endswith(".pdf")]
+    unlinked = [{
+        "url":   r["URL"].strip(),
+        "label": (r.get("Title") or "").strip() or pdf_label(r["URL"]),
+        "file":  r["URL"].rsplit("/", 1)[-1],
+        "size":  (r.get("File Size") or "").strip(),
+        "mediaId": (r.get("ID") or "").strip(),
+    } for r in pdfs if r["URL"].strip() not in linked_urls]
+    unlinked.sort(key=lambda d: d["label"].lower())
+    return unlinked, {
+        "mediaRows": len(rows),
+        "mediaPdfs": len(pdfs),
+        "mediaOther": len(rows) - len(pdfs),
+    }
 
 
 def main():
-    csv_path = find_csv()
+    csv_path = find_csv(1, "claude output", "linked_pdf", "pdf")
+    if not csv_path:
+        sys.exit("No inventory CSV found — pass the path as the first argument.")
+    media_path = find_csv(2, "export-media", "media")
     wp = load_wordpress()
 
     pages, missing = OrderedDict(), []
@@ -105,12 +140,14 @@ def main():
     pdf_list.sort(key=lambda d: d["label"].lower())
 
     page_list = sorted(pages.values(), key=lambda d: d["title"].lower())
+    unlinked, media_stats = load_media(media_path, set(pdfs))
 
     data = {
         "generated": None,          # stamped by the encrypt step
         "site":      "https://www.lccaa.net",
         "pages":     page_list,
         "pdfs":      pdf_list,
+        "unlinked":  unlinked,
         "stats": {
             "pages":       len(page_list),
             "pdfs":        len(pdf_list),
@@ -118,6 +155,8 @@ def main():
             "shared":      sum(1 for d in pdf_list if len(d["pages"]) > 1),
             "external":    sum(1 for d in pdf_list if d["external"]),
             "unmatched":   len(missing),
+            "unlinked":    len(unlinked),
+            **media_stats,
         },
     }
 
@@ -130,6 +169,13 @@ def main():
     print(f"pages        : {s['pages']}")
     print(f"unique pdfs  : {s['pdfs']}  ({s['shared']} on more than one page, {s['external']} off-site)")
     print(f"page->pdf    : {s['links']} links")
+    if media_path:
+        print(f"media export : {media_path}")
+        print(f"               {s['mediaPdfs']} PDFs in the library "
+              f"({s['mediaOther']} non-PDF rows ignored)")
+        print(f"unlinked     : {s['unlinked']} library PDFs no page links to")
+    else:
+        print("media export : none found — 'show unlinked' will be empty")
     if missing:
         print(f"NO WP MATCH  : {', '.join(missing)}")
 

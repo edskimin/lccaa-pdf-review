@@ -64,11 +64,15 @@
         <input type="search" id="search" placeholder="Type to filter…" autocomplete="off"
                aria-describedby="result-count">
       </label>
+      <label class="toggle" id="unlinked-toggle" hidden>
+        <input type="checkbox" id="show-unlinked">
+        <span>Show unlinked PDFs <span class="toggle-n" id="unlinked-count"></span></span>
+      </label>
     </div>
   </div>
 
   <main class="layout">
-    <section class="pane pane-list" aria-labelledby="list-heading">
+    <section class="pane pane-list" id="pane-list" aria-labelledby="list-heading">
       <h2 id="list-heading" class="pane-title">
         <span id="list-title">Pages</span>
         <span id="result-count" class="count" aria-live="polite"></span>

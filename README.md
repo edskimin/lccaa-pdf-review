@@ -4,7 +4,7 @@ A password-protected, static review site listing every page on lccaa.net that li
 to a PDF, and every PDF, cross-referenced both directions. Built for the client to
 decide which forms are still useful before remediation work begins.
 
-**33 pages · 90 unique PDFs · 95 links**
+**33 pages · 90 linked PDFs · 95 links · 66 unlinked PDFs**
 
 ## What it does
 
@@ -12,6 +12,9 @@ decide which forms are still useful before remediation work begins.
   to its WordPress edit screen.
 - **By PDF** — pick a PDF, see every page that links it, each with live and admin
   links. Cross-links move between the two views.
+- **Show unlinked PDFs** — a toggle in the By-PDF view that folds in the 66 PDFs
+  sitting in the WordPress media library that no page links to. They are marked
+  *unlinked* and show file size and media ID.
 - Filter box over either list; deep links (`#page/2554`, `#pdf/<url>`) are shareable
   with anyone who has the password.
 
@@ -34,8 +37,13 @@ style-guide/         LCCAA visual language the site is built on
 
 ```bash
 cd build
-./build.sh "/path/to/LCCAA PDFS - Claude Output.csv"
+./build.sh                                    # auto-finds both CSVs in ~/Downloads
+./build.sh inventory.csv media.csv            # or pass them explicitly
 ```
+
+Two inputs: the **inventory CSV** (page ID, admin edit URL, linked PDF URLs) and the
+**media-library export** (every file in WordPress uploads). The second is what makes
+the unlinked list possible; without it the toggle is simply empty.
 
 It will prompt for the password. Then commit `pdf-review/` and push.
 
@@ -86,3 +94,10 @@ rather than hardening this gate.
 - Three linked PDFs are hosted off-site (two on occrra.org, one on
   content.app-us1.com). LCCAA cannot remediate those directly; they can only be
   replaced, re-pointed, or removed. They are flagged in the interface.
+- The media library holds **153 PDFs**; 87 of them are linked from a page, leaving
+  **66 orphans**. Those are candidates for deletion rather than remediation — but they
+  are still publicly reachable by URL, so confirm nothing off-site points at them
+  before removing.
+- The media export also contains 33 non-PDF files (.docx, .xls, .xlsx). They are
+  counted and dropped — this review covers PDFs only. Worth noting separately, since
+  Word and Excel documents on a public site carry their own accessibility obligations.

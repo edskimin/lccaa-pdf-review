@@ -14,6 +14,7 @@
   let DATA = null;
   let mode = 'pages';        // 'pages' | 'pdfs'
   let selected = null;       // page id (number) or pdf url (string)
+  let showUnlinked = false;  // By PDF: include library PDFs nothing links to
 
   const $ = (sel) => document.querySelector(sel);
   const el = {
@@ -22,6 +23,9 @@
     app: $('#app'), stats: $('#stats'), generated: $('#generated'), lock: $('#lock'),
     search: $('#search'), results: $('#results'), detail: $('#detail'),
     listTitle: $('#list-title'), count: $('#result-count'),
+    paneList: $('#pane-list'),
+    unlinkedToggle: $('#unlinked-toggle'), showUnlinked: $('#show-unlinked'),
+    unlinkedCount: $('#unlinked-count'),
     tabs: Array.from(document.querySelectorAll('.mode')),
   };
 
@@ -102,11 +106,20 @@
 
     const s = DATA.stats;
     el.stats.textContent =
-      `${s.pages} pages · ${s.pdfs} unique PDFs · ${s.links} links`;
+      `${s.pages} pages · ${s.pdfs} unique PDFs · ${s.links} links` +
+      (s.unlinked ? ` · ${s.unlinked} unlinked` : '');
     el.generated.textContent = DATA.generated || 'unknown date';
+
+    const nUnlinked = (DATA.unlinked || []).length;
+    el.unlinkedCount.textContent = `(${nUnlinked})`;
+    el.showUnlinked.disabled = !nUnlinked;
 
     el.tabs.forEach((t) => t.addEventListener('click', () => setMode(t.dataset.mode)));
     el.search.addEventListener('input', render);
+    el.showUnlinked.addEventListener('change', () => {
+      showUnlinked = el.showUnlinked.checked;
+      render();
+    });
     window.addEventListener('hashchange', fromHash);
 
     fromHash();
@@ -166,7 +179,20 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const pageById = (id) => DATA.pages.find((p) => p.id === Number(id));
-  const pdfByUrl = (url) => DATA.pdfs.find((d) => d.url === url);
+  const pdfByUrl = (url) =>
+    DATA.pdfs.find((d) => d.url === url) ||
+    (DATA.unlinked || []).map((u) => ({ ...u, pages: [], unlinked: true }))
+      .find((d) => d.url === url);
+
+  /* Unlinked entries carry pages: [] so the rest of the code treats them
+     like any other PDF. */
+  function currentSource() {
+    if (mode === 'pages') return DATA.pages;
+    const linked = DATA.pdfs;
+    if (!showUnlinked || !(DATA.unlinked || []).length) return linked;
+    return [...linked, ...DATA.unlinked.map((u) => ({ ...u, pages: [], unlinked: true }))]
+      .sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase()));
+  }
 
   function matches(item, q) {
     if (!q) return true;
@@ -178,9 +204,24 @@
 
   function render() {
     const q = el.search.value.trim().toLowerCase();
-    const source = mode === 'pages' ? DATA.pages : DATA.pdfs;
+    const source = currentSource();
     const list = source.filter((item) => matches(item, q));
+    const isPage = mode === 'pages';
+    const idOf = (item) => (isPage ? item.id : item.url);
 
+    // Never sit on an empty detail pane: if nothing is selected, or the
+    // selection just got filtered out, fall back to the first row.
+    if (list.length && !list.some((i) => String(idOf(i)) === String(selected))) {
+      selected = idOf(list[0]);
+      history.replaceState(null, '', linkTo(isPage ? 'page' : 'pdf', selected));
+    } else if (!list.length) {
+      selected = null;
+    }
+
+    // Rebuilding the list resets its scroll; put the reader back where they were.
+    const keepScroll = el.paneList.scrollTop;
+
+    el.unlinkedToggle.hidden = isPage;
     el.count.textContent = `${list.length} of ${source.length}`;
     el.results.innerHTML = '';
 
@@ -191,9 +232,9 @@
       el.results.appendChild(li);
     }
 
+    let selectedBtn = null;
     for (const item of list) {
-      const isPage = mode === 'pages';
-      const id = isPage ? item.id : item.url;
+      const id = idOf(item);
       const name = isPage ? item.title : item.label;
       const n = isPage ? item.pdfs.length : item.pages.length;
 
@@ -201,20 +242,35 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'result-btn';
-      btn.title = `${name} (${n})`;
-      if (String(selected) === String(id)) btn.setAttribute('aria-current', 'true');
+      btn.title = item.unlinked ? `${name} (unlinked)` : `${name} (${n})`;
+      if (String(selected) === String(id)) {
+        btn.setAttribute('aria-current', 'true');
+        selectedBtn = btn;
+      }
 
       btn.innerHTML =
         `<span class="result-name">${esc(name)}</span>` +
         (!isPage && item.external ? '<span class="result-off">off-site</span>' : '') +
-        `<span class="result-n">(${n})</span>`;
+        (item.unlinked
+          ? '<span class="result-unlinked">unlinked</span>'
+          : `<span class="result-n">(${n})</span>`);
       btn.addEventListener('click', () => select(isPage ? 'page' : 'pdf', id));
 
       li.appendChild(btn);
       el.results.appendChild(li);
     }
 
+    el.paneList.scrollTop = keepScroll;
     renderDetail();
+
+    // Deep links and filter changes can land on a row that is out of view.
+    if (selectedBtn) {
+      const r = selectedBtn.getBoundingClientRect();
+      const p = el.paneList.getBoundingClientRect();
+      if (r.top < p.top || r.bottom > p.bottom) {
+        selectedBtn.scrollIntoView({ block: 'center' });
+      }
+    }
   }
 
   function renderDetail() {
@@ -225,6 +281,7 @@
       return;
     }
     el.detail.innerHTML = mode === 'pages' ? pageDetail() : pdfDetail();
+    el.detail.scrollTop = 0;
     el.detail.querySelectorAll('[data-goto]').forEach((b) => {
       b.addEventListener('click', () => {
         const [kind, ...rest] = b.dataset.goto.split('|');
@@ -252,9 +309,11 @@
           <div class="item-name">${esc(d.label)}</div>
         </div>
         <div class="item-actions">
-          ${d.external ? '<span class="item-flag">hosted off-site</span>' : ''}
-          <a class="btn btn-outline btn-pill" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
-          ${others ? `<button type="button" class="linkish" data-goto="pdf|${esc(url)}">On ${others} other page${others === 1 ? '' : 's'}</button>` : ''}
+          <span class="act-flag">${d.external ? 'hosted off-site' : ''}</span>
+          <span class="act-a"><a class="btn btn-outline btn-pill" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open PDF</a></span>
+          <span class="act-c">${others
+            ? `<button type="button" class="linkish" data-goto="pdf|${esc(url)}">On ${others} other page${others === 1 ? '' : 's'}</button>`
+            : ''}</span>
         </div>
       </li>`;
     }).join('');
@@ -283,19 +342,42 @@
       const p = pageById(id);
       if (!p) return `<li class="item"><div class="item-main">
         <div class="item-name">Page ${esc(id)}</div>
-        <div class="item-sub">Not found in the WordPress export.</div></div></li>`;
+        <span class="item-sub">Not found in the WordPress export.</span></div></li>`;
       return `<li class="item">
         <div class="item-main">
           <div class="item-name">${esc(p.title)}</div>
-          <div class="item-sub">${esc(p.url || '—')}</div>
+          ${p.url
+            ? `<a class="item-sub" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url)}</a>`
+            : '<span class="item-sub">No public URL</span>'}
         </div>
         <div class="item-actions">
-          ${p.url ? `<a class="btn btn-outline btn-pill" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View page</a>` : ''}
-          ${p.admin ? `<a class="btn btn-outline btn-pill" href="${esc(p.admin)}" target="_blank" rel="noopener noreferrer">Edit</a>` : ''}
-          <button type="button" class="linkish" data-goto="page|${p.id}">${p.pdfs.length} PDF${p.pdfs.length === 1 ? '' : 's'}</button>
+          <span class="act-a">${p.url
+            ? `<a class="btn btn-outline btn-pill" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View page</a>` : ''}</span>
+          <span class="act-b">${p.admin
+            ? `<a class="btn btn-outline btn-pill" href="${esc(p.admin)}" target="_blank" rel="noopener noreferrer">Edit</a>` : ''}</span>
+          <span class="act-c"><button type="button" class="linkish" data-goto="page|${p.id}">${p.pdfs.length} PDF${p.pdfs.length === 1 ? '' : 's'}</button></span>
         </div>
       </li>`;
     }).join('');
+
+    if (d.unlinked) {
+      return `
+      <h2 id="detail-heading" class="visually-hidden">PDF details</h2>
+      <p class="detail-kicker">PDF · unlinked</p>
+      <h3 class="detail-title">${esc(d.label)} <span class="n">(0 pages)</span></h3>
+      <div class="actions">
+        <a class="btn btn-pill" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Open PDF</a>
+      </div>
+      <p class="detail-note">Sits in the WordPress media library but no page or post in
+        this inventory links to it${d.size ? ` · ${esc(d.size)}` : ''}${d.mediaId ? ` · media ID ${esc(d.mediaId)}` : ''}.
+        It is still publicly reachable at the URL above, so it is a candidate for deletion
+        rather than remediation — but check first that nothing off-site links to it.</p>
+      <h4 class="detail-section-title">File</h4>
+      <ul class="items"><li class="item"><div class="item-main">
+        <div class="item-name">${esc(d.file)}</div>
+        <a class="item-sub" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.url)}</a>
+      </div></li></ul>`;
+    }
 
     return `
       <h2 id="detail-heading" class="visually-hidden">PDF details</h2>
